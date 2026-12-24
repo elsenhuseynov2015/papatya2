@@ -1,9 +1,9 @@
 /* =====================================================================
    PAPATYA KASSA & SATIŞ PANELI — SERVICE WORKER (PWA)
-   Versiya: 2.6.4 (High-Speed Cache & Memory Self-Heal)
+   Versiya: 2.6.5 (High-Speed Cache & Memory Self-Heal)
    ===================================================================== */
 
-const CACHE_NAME = 'papatya-kassa-cache-v2-6-4';
+const CACHE_NAME = 'papatya-kassa-cache-v2-6-5';
 const STATIC_ASSETS = [
   './',
   './index.html',
