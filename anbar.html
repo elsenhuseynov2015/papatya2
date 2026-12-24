@@ -1006,7 +1006,21 @@ td{padding:12px 14px;vertical-align:middle}
 
 .badge-stok{
   display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;
-  font-size:11px;font-weight:800;
+  font-size:11px;font-weight:800;white-space:nowrap;
+}
+.status-stack{
+  display:inline-flex;flex-direction:column;align-items:center;gap:3px;
+}
+.badge-days{
+  font-weight:900;opacity:.92;letter-spacing:.1px;
+}
+.status-date-sub{
+  font-size:10.5px;font-weight:600;color:var(--muted);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.status-date-sub.status-date-never{
+  color:#fda4af;opacity:.9;
 }
 .stok-ok{background:rgba(52,211,153,.14);color:#4ade80;border:1px solid rgba(52,211,153,.35)}
 .stok-low{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.35)}
@@ -1664,6 +1678,9 @@ body.light-theme .td-total-profit{color:#047857;font-weight:800}
 body.light-theme .stok-ok{background:#dcfce7;color:#15803d;border-color:#86efac}
 body.light-theme .stok-low{background:#fef3c7;color:#b45309;border-color:#fcd34d}
 body.light-theme .stok-zero{background:#ffe4e6;color:#be123c;border-color:#fecdd3}
+body.light-theme .stok-dead{background:#ffe4e6;color:#be123c;border-color:#fda4af}
+body.light-theme .status-date-sub{color:#64748b}
+body.light-theme .status-date-sub.status-date-never{color:#be123c}
 
 /* Səhifələmə və Footer */
 body.light-theme .tbl-pagination{background:#f8fafc;border-top-color:#e2e8f0}
@@ -2139,6 +2156,13 @@ body.light-theme .sim-footer-info b{color:#0f172a}
     font-size: 10px !important;
     padding: 2px 6px !important;
     border-radius: 6px !important;
+  }
+  .c-status-wrap .status-stack {
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .c-status-wrap .status-date-sub {
+    font-size: 9.5px;
   }
 
   /* 3. Cəmi Maya (Bağlı Kapital) */
@@ -2714,6 +2738,7 @@ body.light-theme .more-grid-btn {
             <option value="price_desc">💰 Qiymət (Bahadan ucuza)</option>
             <option value="stock_asc">📦 Stok (Azdan çoxa)</option>
             <option value="stock_desc">📦 Stok (Çoxdan aza)</option>
+            <option value="idle_desc">❄️ Ən çox yatanlar (Günə görə)</option>
           </select>
         </div>
 
@@ -2856,7 +2881,7 @@ body.light-theme .more-grid-btn {
             <th style="text-align:right" onclick="sortTable('stok')">Qalıq Stok <span class="arw" id="arw_stok">▼</span></th>
             <th style="text-align:right" onclick="sortTable('total_cost')">Cəmi Maya <span class="arw" id="arw_total_cost">▼</span></th>
             <th style="text-align:right" onclick="sortTable('total_profit')">Cəmi Qazanc <span class="arw" id="arw_total_profit">▼</span></th>
-            <th style="text-align:center">Vəziyyət</th>
+            <th style="text-align:center" onclick="sortTable('idle_days')">Vəziyyət <span class="arw" id="arw_idle_days">▼</span></th>
           </tr>
         </thead>
         <tbody id="tblBody">
@@ -3325,6 +3350,12 @@ const pad = n => (n < 10 ? '0' + n : '' + n);
 const nf2 = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nf0 = new Intl.NumberFormat('ru-RU');
 const money = n => nf2.format(n || 0) + ' ₼';
+function formatShortDateAz(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
 
 let isSoundMuted = false;
 let supabaseClient = null;
@@ -3673,12 +3704,14 @@ function processSalesStats(salesRows) {
     const rawName = (s.mehsul_adi || '').trim();
     if (!rawName) continue;
     const key = rawName.toLowerCase();
-    soldProductNames.add(key);
 
     const qty = parseFloat(s.say) || 0;
     const rev = parseFloat(s.mebleg) || 0;
     const prof = parseFloat(s.qazanc) || 0;
     const isReturn = (s.emeliyyat_tipi || '').toUpperCase() === 'QAYTARILMA';
+    if (!isReturn) {
+      soldProductNames.add(key);
+    }
 
     let saleTime = null;
     if (s.tarix) {
@@ -3696,9 +3729,9 @@ function processSalesStats(salesRows) {
         sold_count: 0,
         revenue: 0,
         profit: 0,
-        last_sold_time: saleTime
+        last_sold_time: !isReturn ? saleTime : null
       };
-    } else if (saleTime) {
+    } else if (!isReturn && saleTime) {
       if (!PRODUCT_SALES_STATS[key].last_sold_time || saleTime > PRODUCT_SALES_STATS[key].last_sold_time) {
         PRODUCT_SALES_STATS[key].last_sold_time = saleTime;
       }
@@ -3790,10 +3823,24 @@ async function fetchProducts() {
       const soldCount = stat ? Math.max(0, stat.sold_count) : 0;
       const soldRevenue = stat ? Math.max(0, stat.revenue) : 0;
       const soldProfit = stat ? stat.profit : 0;
+      const nowMs = Date.now();
       const lastSoldTime = stat && stat.last_sold_time ? stat.last_sold_time : null;
-      const isDead1m = stok > 0 && (!lastSoldTime || lastSoldTime < (Date.now() - 30 * 86400000));
-      const isDead2m = stok > 0 && (!lastSoldTime || lastSoldTime < (Date.now() - 60 * 86400000));
-      const isDead3m = stok > 0 && (!lastSoldTime || lastSoldTime < (Date.now() - 90 * 86400000));
+      const isDead1m = stok > 0 && (!lastSoldTime || lastSoldTime < (nowMs - 30 * 86400000));
+      const isDead2m = stok > 0 && (!lastSoldTime || lastSoldTime < (nowMs - 60 * 86400000));
+      const isDead3m = stok > 0 && (!lastSoldTime || lastSoldTime < (nowMs - 90 * 86400000));
+
+      const rawCreated = r.yaradilma_tarixi || r.created_at || r.YaradilmaTarixi || r.son_yenilenme_tarixi || null;
+      const rawUpdated = r.son_yenilenme_tarixi || r.updated_at || r.SonYenilenmeTarixi || null;
+      let refDateMs = null;
+      const fallbackRaw = rawCreated || rawUpdated;
+      if (fallbackRaw) {
+        const parsedRef = new Date(fallbackRaw).getTime();
+        if (!isNaN(parsedRef)) refDateMs = parsedRef;
+      }
+      const idleRefTime = lastSoldTime || refDateMs;
+      const idleDays = idleRefTime !== null ? Math.max(0, Math.floor((nowMs - idleRefTime) / 86400000)) : null;
+      const idleDateStr = idleRefTime !== null ? formatShortDateAz(idleRefTime) : '';
+      const hasSaleHistory = lastSoldTime !== null;
 
       if (r.id !== undefined && r.id !== null) {
         PRODUCTS_CACHE.set(String(r.id), { ...r, ad: adName, mehsul_adi: adName });
@@ -3813,10 +3860,14 @@ async function fetchProducts() {
         is_kilo: r.is_kilo === true || r.is_kilo === 1,
         is_active: r.is_active !== false,
         is_favorite: r.is_favorite === true || r.is_favorite === 1 || r.IsFavorite === true || r.IsFavorite === 1,
-        yaradilma_tarixi: r.yaradilma_tarixi || r.created_at || r.YaradilmaTarixi || r.son_yenilenme_tarixi || null,
-        son_yenilenme_tarixi: r.son_yenilenme_tarixi || r.updated_at || r.SonYenilenmeTarixi || null,
+        yaradilma_tarixi: rawCreated,
+        son_yenilenme_tarixi: rawUpdated,
         is_dead: isDead,
         last_sold_time: lastSoldTime,
+        has_sale_history: hasSaleHistory,
+        idle_ref_time: idleRefTime,
+        idle_days: idleDays,
+        idle_date_str: idleDateStr,
         is_dead_1m: isDead1m,
         is_dead_2m: isDead2m,
         is_dead_3m: isDead3m,
@@ -4679,6 +4730,9 @@ function onSortOrderChange(val) {
   } else if (val === 'stock_desc') {
     const th = $('arw_stok')?.parentElement;
     if (th) { th.classList.add('sorted'); $('arw_stok').textContent = '▼'; }
+  } else if (val === 'idle_desc') {
+    const th = $('arw_idle_days')?.parentElement;
+    if (th) { th.classList.add('sorted'); $('arw_idle_days').textContent = '▼'; }
   }
 
   filterAndRender();
@@ -4970,11 +5024,23 @@ function sortFilteredProducts() {
     case 'stock_desc':
       filteredProducts.sort((a, b) => (b.stok || 0) - (a.stok || 0));
       break;
+    case 'idle_desc':
+      filteredProducts.sort((a, b) => {
+        const dA = a.idle_days !== null && a.idle_days !== undefined ? a.idle_days : -1;
+        const dB = b.idle_days !== null && b.idle_days !== undefined ? b.idle_days : -1;
+        return dB - dA;
+      });
+      break;
     default:
       if (currentSortKey) {
         filteredProducts.sort((a, b) => {
           let vA = a[currentSortKey];
           let vB = b[currentSortKey];
+          if (currentSortKey === 'idle_days') {
+            vA = vA !== null && vA !== undefined ? vA : -1;
+            vB = vB !== null && vB !== undefined ? vB : -1;
+            return currentSortDir * (vA - vB);
+          }
           if (typeof vA === 'string') {
             return currentSortDir * vA.localeCompare(vB);
           }
@@ -4999,6 +5065,8 @@ function sortTable(key) {
     filterSortOrder = currentSortDir === 1 ? 'price_asc' : 'price_desc';
   } else if (key === 'stok') {
     filterSortOrder = currentSortDir === 1 ? 'stock_asc' : 'stock_desc';
+  } else if (key === 'idle_days') {
+    filterSortOrder = currentSortDir === -1 ? 'idle_desc' : 'custom';
   } else {
     filterSortOrder = 'custom';
   }
@@ -5057,24 +5125,52 @@ function renderTable() {
     const starBtnHtml = `<button type="button" class="btn-star ${p.is_favorite ? 'starred' : ''}" onclick="toggleProductFavorite('${p.id}', ${p.is_favorite}, event)" title="${p.is_favorite ? 'Ulduzlu (Sürətli) məhsul' : 'Ulduz əlavə et'}"><i class="${p.is_favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i></button>`;
     const deactiveBadgeHtml = !p.is_active ? `<span class="badge-deactive" style="margin-left:6px;font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(148,163,184,.15);color:#94a3b8;border:1px solid rgba(148,163,184,.3)"><i class="fa-solid fa-eye-slash"></i> Deaktiv</span>` : '';
 
-    let statusHtml = '';
+    const idleDays = p.idle_days;
+    const hasSaleHistory = !!p.has_sale_history;
+    const idleDateStr = p.idle_date_str || '';
+
+    let dayLabel = '';
+    if (hasSaleHistory) {
+      dayLabel = idleDays === 0 ? 'Bu gün' : `${idleDays} gün`;
+    } else if (idleDays !== null && idleDays !== undefined && idleDays > 0) {
+      dayLabel = `${idleDays} gün`;
+    } else {
+      dayLabel = 'Satış yox';
+    }
+    const daySpanHtml = dayLabel ? ` <span class="badge-days">• ${dayLabel}</span>` : '';
+
+    let dateSubHtml = '';
+    let statusDateTitle = '';
+    if (hasSaleHistory && idleDateStr) {
+      statusDateTitle = `Son satış: ${idleDateStr} (${idleDays === 0 ? 'Bu gün' : idleDays + ' gün əvvəl'})`;
+      dateSubHtml = `<span class="status-date-sub" title="${statusDateTitle}"><i class="fa-regular fa-calendar"></i> ${idleDateStr}</span>`;
+    } else if (!hasSaleHistory && idleDateStr) {
+      statusDateTitle = `Heç satılmayıb • Qeyd tarixi: ${idleDateStr} (${idleDays} gün)`;
+      dateSubHtml = `<span class="status-date-sub status-date-never" title="${statusDateTitle}"><i class="fa-regular fa-clock"></i> Satış yox • ${idleDateStr}</span>`;
+    } else {
+      statusDateTitle = 'Heç satılmayıb';
+      dateSubHtml = `<span class="status-date-sub status-date-never" title="${statusDateTitle}"><i class="fa-regular fa-clock"></i> Heç satılmayıb</span>`;
+    }
+
+    let badgeHtml = '';
     let rowStatusCls = 'row-ok';
     if (p.alis_qiymeti > p.satis_qiymeti) {
-      statusHtml = '<span class="badge-stok stok-price-error" title="Alış qiyməti satışdan böyükdür (Ziyanlı mal)!"><i class="fa-solid fa-triangle-exclamation"></i> Ziyanlı Mal</span>';
+      badgeHtml = `<span class="badge-stok stok-price-error" title="Alış qiyməti satışdan böyükdür (Ziyanlı mal) — ${statusDateTitle}"><i class="fa-solid fa-triangle-exclamation"></i> Ziyanlı Mal${daySpanHtml}</span>`;
       rowStatusCls = 'row-dead';
     } else if (p.stok > 0 && p.is_dead_1m) {
-      statusHtml = '<span class="badge-stok stok-dead" title="Son 1 ayda satılmayıb (Ölü mal)"><i class="fa-solid fa-snowflake"></i> Donmuş</span>';
+      badgeHtml = `<span class="badge-stok stok-dead" title="Ölü mal — ${statusDateTitle}"><i class="fa-solid fa-snowflake"></i> Donmuş${daySpanHtml}</span>`;
       rowStatusCls = 'row-dead';
     } else if (p.stok <= 0) {
-      statusHtml = '<span class="badge-stok stok-zero"><i class="fa-solid fa-xmark"></i> Bitib</span>';
+      badgeHtml = `<span class="badge-stok stok-zero" title="Stok bitib — ${statusDateTitle}"><i class="fa-solid fa-xmark"></i> Bitib${daySpanHtml}</span>`;
       rowStatusCls = 'row-zero';
     } else if (p.stok <= 3) {
-      statusHtml = `<span class="badge-stok stok-low"><i class="fa-solid fa-triangle-exclamation"></i> Az qalıb (${p.stok})</span>`;
+      badgeHtml = `<span class="badge-stok stok-low" title="Az qalıb — ${statusDateTitle}"><i class="fa-solid fa-triangle-exclamation"></i> Az qalıb (${p.stok})${daySpanHtml}</span>`;
       rowStatusCls = 'row-low';
     } else {
-      statusHtml = '<span class="badge-stok stok-ok"><i class="fa-solid fa-check"></i> Normal</span>';
+      badgeHtml = `<span class="badge-stok stok-ok" title="Normal — ${statusDateTitle}"><i class="fa-solid fa-check"></i> Normal${daySpanHtml}</span>`;
       rowStatusCls = 'row-ok';
     }
+    const statusHtml = `<div class="status-stack">${badgeHtml}${dateSubHtml}</div>`;
 
     if (isMobile) {
       // =========================================================
@@ -5191,7 +5287,9 @@ function exportToExcel() {
     "Qalıq Stok": p.stok,
     "Cəmi Maya (AZN)": p.total_cost,
     "Cəmi Gözlənilən Qazanc (AZN)": p.total_profit,
-    "Vəziyyət": p.is_dead ? "Donmuş (Ölü Mal)" : (p.stok <= 0 ? "Bitib" : (p.stok < 5 ? "Kritik" : "Normal"))
+    "Vəziyyət": (p.alis_qiymeti > p.satis_qiymeti) ? "Ziyanlı Mal" : ((p.stok > 0 && p.is_dead_1m) ? "Donmuş (Ölü Mal)" : (p.stok <= 0 ? "Bitib" : (p.stok <= 3 ? "Az qalıb" : "Normal"))),
+    "Yatma Müddəti (Gün)": p.idle_days !== null && p.idle_days !== undefined ? p.idle_days : "",
+    "Son Satış / Qeyd Tarixi": p.has_sale_history ? (p.idle_date_str || "") : (p.idle_date_str ? `Satış yox (${p.idle_date_str})` : "Heç satılmayıb")
   }));
 
   const worksheet = XLSX.utils.json_to_sheet(exportData);
