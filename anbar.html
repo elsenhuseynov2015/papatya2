@@ -2281,6 +2281,307 @@ body.light-theme .more-grid-btn {
   border-color: rgba(0, 0, 0, 0.08);
   color: #0f172a;
 }
+
+/* ============ OXŞAR / SƏHV YAZILMIŞ MƏHSULLAR MODALI ============ */
+.btn-dup-tool {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fbbf24 !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+  font-weight: 700 !important;
+}
+.btn-dup-tool:hover {
+  background: rgba(245, 158, 11, 0.2) !important;
+  border-color: #f59e0b !important;
+}
+.dup-btn-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+  font-size: 10.5px;
+  font-weight: 800;
+  margin-left: 2px;
+}
+.dup-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dup-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.dup-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dup-tab {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.dup-tab.active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+}
+.dup-controls-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dup-search-inp {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-size: 12.5px;
+  min-width: 180px;
+  outline: none;
+}
+.dup-search-inp:focus {
+  border-color: #f59e0b;
+}
+.dup-sens-sel {
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #0f172a;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+}
+.dup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dup-group-card {
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 13px 14px;
+}
+.dup-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
+}
+.dup-group-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dup-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.dup-score-pill.t-barcode {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+}
+.dup-score-pill.t-exact {
+  background: rgba(249, 115, 22, 0.18);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.45);
+}
+.dup-score-pill.t-fuzzy {
+  background: rgba(250, 204, 21, 0.15);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+.dup-dismiss-btn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dup-dismiss-btn:hover {
+  border-color: #fb7185;
+  color: #fb7185;
+}
+.dup-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.dup-item-box {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(15, 23, 42, 0.55);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dup-item-box.is-primary {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.05);
+}
+.dup-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dup-item-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.dup-primary-tag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.dup-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.dup-item-meta b {
+  color: var(--text);
+}
+.dup-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.dup-barcode-btn {
+  font-family: monospace;
+  font-size: 11px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+.dup-show-btn {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.dup-show-btn:hover {
+  color: #38bdf8;
+  border-color: #38bdf8;
+}
+body.light-theme .btn-dup-tool {
+  color: #b45309 !important;
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+}
+body.light-theme .dup-btn-badge {
+  background: #f59e0b;
+  color: #ffffff;
+}
+body.light-theme .dup-toolbar,
+body.light-theme .dup-group-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+body.light-theme .dup-tab {
+  background: #ffffff;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+body.light-theme .dup-tab.active {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #f59e0b;
+}
+body.light-theme .dup-search-inp,
+body.light-theme .dup-sens-sel {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+body.light-theme .dup-item-box {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+body.light-theme .dup-item-box.is-primary {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+body.light-theme .dup-primary-tag {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+body.light-theme .dup-score-pill.t-barcode { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+body.light-theme .dup-score-pill.t-exact { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+body.light-theme .dup-score-pill.t-fuzzy { background: #fef9c3; color: #a16207; border-color: #fde047; }
+body.light-theme .dup-show-btn { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+body.light-theme .dup-barcode-btn { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+@media (max-width: 768px) {
+  .dup-kpis { grid-template-columns: 1fr; gap: 8px; }
+  .dup-search-inp { width: 100%; min-width: 0; }
+  .dup-controls-right { width: 100%; }
+  .dup-items-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -2631,6 +2932,11 @@ body.light-theme .more-grid-btn {
 
       <!-- 4. İxrac Düymələri -->
       <div class="tbl-actions">
+        <button type="button" class="chip btn-dup-tool" onclick="openSimilarProductsModal()" title="Oxşar və səhv yazılmış məhsul adlarını tap">
+          <i class="fa-solid fa-clone"></i>
+          <span>Oxşar Mallar</span>
+          <span class="dup-btn-badge" id="dupBtnCount" style="display:none">0</span>
+        </button>
         <button type="button" class="chip" onclick="openPriceSimulatorModal()" style="border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.1);font-weight:700">
           <i class="fa-solid fa-sliders"></i>
           <span>Qiymət Simulyatoru</span>
@@ -3164,6 +3470,82 @@ body.light-theme .more-grid-btn {
         </button>
         <button type="button" class="btn-primary" style="width:auto;padding:8px 20px" onclick="closePriceSimulatorModal()">
           Tamam
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OXŞAR / SƏHV YAZILMIŞ MƏHSULLAR MODALI ============ -->
+<div class="modal-overlay hidden" id="similarProductsModal">
+  <div class="modal-card modal-simulator">
+    <div class="modal-head">
+      <div class="modal-title" style="color:#fbbf24">
+        <div class="sim-head-icon" style="background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);color:#fbbf24">
+          <i class="fa-solid fa-clone"></i>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:800;letter-spacing:-.3px">Oxşar &amp; Səhv Yazılmış Məhsullar</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:500;margin-top:2px">
+            Eyni barkodlu, təkrar yazılmış və ya hərf xətası olan məhsulları (məs: apelsin / apelsilin, Cola 1L / Kola 1lt) yan-yana tapır.
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="chip" onclick="exportSimilarProductsExcel()" style="border-color:#34d399;color:#34d399" title="Tapılan oxşar malları Excel-ə yüklə">
+          <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
+        </button>
+        <button class="modal-close" onclick="closeSimilarProductsModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <div class="dup-kpis">
+      <div class="sim-kcard sim-k-amber">
+        <div class="sim-kcard-lbl"><i class="fa-solid fa-layer-group"></i> Tapılan Qruplar</div>
+        <div class="sim-kcard-val" id="dupKpiGroups">0 qrup</div>
+        <div class="sim-kcard-sub" id="dupKpiItems">0 məhsul aşkarlandı</div>
+      </div>
+      <div class="sim-kcard sim-k-cyan">
+        <div class="sim-kcard-lbl"><i class="fa-solid fa-barcode"></i> 100% Eyni Ad / Barkod</div>
+        <div class="sim-kcard-val" id="dupKpiExact">0 qrup</div>
+        <div class="sim-kcard-sub">Dəqiq təkrar yazılmış mallar</div>
+      </div>
+      <div class="sim-kcard sim-k-violet">
+        <div class="sim-kcard-lbl"><i class="fa-solid fa-spell-check"></i> Yazı Xətası / Oxşar</div>
+        <div class="sim-kcard-val" id="dupKpiFuzzy">0 qrup</div>
+        <div class="sim-kcard-sub">Hərf fərqi və ya qısaltma fərqi</div>
+      </div>
+    </div>
+
+    <div class="dup-toolbar">
+      <div class="dup-tabs" id="dupFilterTabs">
+        <button type="button" class="dup-tab active" data-duptab="all" onclick="setDupFilter('all')">Hamısı</button>
+        <button type="button" class="dup-tab" data-duptab="barcode" onclick="setDupFilter('barcode')">Eyni Barkod</button>
+        <button type="button" class="dup-tab" data-duptab="exact" onclick="setDupFilter('exact')">100% Eyni Ad</button>
+        <button type="button" class="dup-tab" data-duptab="fuzzy" onclick="setDupFilter('fuzzy')">Yazı Xətası</button>
+      </div>
+      <div class="dup-controls-right">
+        <input type="text" id="dupSearchInput" class="dup-search-inp" placeholder="Qrupda məhsul axtar..." oninput="renderSimilarProductsModal()">
+        <select id="dupSensSelect" class="dup-sens-sel" onchange="setDupThreshold(this.value)" title="Oxşarlıq həssaslığı">
+          <option value="85">Dəqiq (≥ 85%)</option>
+          <option value="78" selected>Balanslı (≥ 78%)</option>
+          <option value="70">Geniş (≥ 70%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dup-list" id="dupGroupList"></div>
+
+    <div class="sim-footer">
+      <div class="sim-footer-info" id="dupFooterInfo">
+        Göstərilir: <b>0</b> qrup
+      </div>
+      <div class="sim-footer-actions">
+        <button type="button" class="chip" id="btnRestoreDismissedDups" onclick="restoreDismissedDupGroups()" style="display:none">
+          <i class="fa-solid fa-rotate-left"></i> Gizlədilənləri Göstər (<span id="dismissedDupCount">0</span>)
+        </button>
+        <button type="button" class="btn-primary" style="width:auto;padding:8px 20px" onclick="closeSimilarProductsModal()">
+          Bağla
         </button>
       </div>
     </div>
@@ -3956,8 +4338,12 @@ function updateAll() {
   renderAnalytics();
   filterAndRender();
   renderTeaserSimKPI();
+  updateSimilarProductsBadge();
   if ($('priceSimulatorModal') && !$('priceSimulatorModal').classList.contains('hidden')) {
     renderPriceSimulator();
+  }
+  if ($('similarProductsModal') && !$('similarProductsModal').classList.contains('hidden')) {
+    renderSimilarProductsModal();
   }
 }
 
@@ -4197,6 +4583,581 @@ function openPriceSimulatorModal(presetDelta) {
 function closePriceSimulatorModal() {
   const modal = $('priceSimulatorModal');
   if (modal) modal.classList.add('hidden');
+}
+
+/* ============ OXŞAR / SƏHV YAZILMIŞ MƏHSULLAR ALƏTİ ============ */
+let DUP_FILTER_TYPE = 'all';
+let DUP_THRESHOLD = 78;
+let DUP_CACHE_KEY = '';
+let DUP_CACHED_GROUPS = [];
+
+function getDismissedDupStorageKey() {
+  return `anbar_dismissed_dups_${getActiveProfileId()}`;
+}
+
+function getDismissedDupSet() {
+  try {
+    const raw = localStorage.getItem(getDismissedDupStorageKey());
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveDismissedDupSet(set) {
+  try {
+    localStorage.setItem(getDismissedDupStorageKey(), JSON.stringify(Array.from(set)));
+  } catch (e) {}
+}
+
+function normalizeProductForDup(rawName) {
+  let s = String(rawName || '').toLowerCase().trim();
+  // Azərbaycan, türk və ortaq fonetik əvəzləmələr
+  s = s
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .replace(/ö/g, 'o')
+    .replace(/ü/g, 'u')
+    .replace(/ç/g, 'c')
+    .replace(/ş/g, 's')
+    .replace(/ğ/g, 'g')
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/[^a-z0-9.]+/g, ' ')
+    .replace(/(^|\s)\.+|\.+(\s|$)/g, ' ')
+    .trim();
+
+  // Ölçü vahidlərinin eyniləşdirilməsi (1lt / 1L / 1 litr -> 1 l)
+  s = s
+    .replace(/(\d+(?:\.\d+)?)\s*(litr|ltr|lt|l)\b/g, '$1 l')
+    .replace(/(\d+(?:\.\d+)?)\s*(kiloqram|kilo|kq|kg)\b/g, '$1 kq')
+    .replace(/(\d+(?:\.\d+)?)\s*(qram|gram|qr|gr|q|g)\b/g, '$1 q')
+    .replace(/(\d+(?:\.\d+)?)\s*(millilitr|ml)\b/g, '$1 ml')
+    .replace(/(\d+(?:\.\d+)?)\s*(eded|ed|sht|st)\b/g, '$1 ed');
+
+  // Rəqəmləri (ölçü/çəki) çıxarırıq ki, 0.5L ilə 1L səhvən eyni sayılmasın
+  const numMatches = s.match(/\d+(?:\.\d+)?/g) || [];
+  const numbers = numMatches.map(n => String(parseFloat(n))).sort();
+
+  // Fonetik yaxınlaşdırma (Cola/Kola, Shokolad/Sokolad, Snickers/Snikers)
+  let phonetic = s
+    .replace(/sh/g, 's')
+    .replace(/ch/g, 'c')
+    .replace(/ph/g, 'f')
+    .replace(/ck/g, 'k')
+    .replace(/qu/g, 'k')
+    .replace(/c/g, 'k')
+    .replace(/w/g, 'v')
+    .replace(/([a-z])\1+/g, '$1');
+
+  const words = phonetic.split(/\s+/).filter(Boolean);
+  const alphaWords = words.filter(w => /[a-z]/.test(w) && w.length >= 2);
+  const sortedKey = words.slice().sort().join(' ');
+  const compactKey = words.join('');
+
+  return {
+    fuzzyKey: words.join(' '),
+    sortedKey,
+    compactKey,
+    numbers,
+    alphaWords
+  };
+}
+
+function fastLevenshtein(a, b, maxDist) {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > maxDist) return maxDist + 1;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  let prev = new Array(n + 1);
+  let curr = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    let rowMin = i;
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= n; j++) {
+      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+      const val = Math.min(
+        prev[j] + 1,
+        curr[j - 1] + 1,
+        prev[j - 1] + cost
+      );
+      curr[j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[n];
+}
+
+function compareNormalizedProducts(a, b, threshold) {
+  // 1. Eyni barkod (ən vacib dublikat)
+  if (a.barkodClean && b.barkodClean && a.barkodClean === b.barkodClean) {
+    return { score: 100, type: 'barcode' };
+  }
+
+  // 2. Hər ikisində ölçü/rəqəm varsa və fərqlidirsə (məs. 0.5L vs 1L, 40q vs 80q), fərqli maldır
+  if (a.numbers.length > 0 && b.numbers.length > 0) {
+    if (a.numbers.length !== b.numbers.length) return null;
+    for (let k = 0; k < a.numbers.length; k++) {
+      if (a.numbers[k] !== b.numbers[k]) return null;
+    }
+  }
+
+  if (a.compactKey.length < 3 || b.compactKey.length < 3) return null;
+
+  // 3. Eyni normallaşdırılmış ad (boşluq, hərf, vahid, söz sırası fərqi)
+  if (a.compactKey === b.compactKey || a.sortedKey === b.sortedKey) {
+    return { score: 100, type: 'exact' };
+  }
+
+  // 3b. Ortaq sözlər çıxarıldıqdan sonra qalan hissənin bitişik eyniliyi (məs: "Alpen Gold Fındıqlı" vs "Findiqli Alpengold")
+  if (a.alphaWords.length >= 2 && b.alphaWords.length >= 2) {
+    const bSet = new Set(b.alphaWords);
+    const shared = a.alphaWords.filter(w => bSet.has(w));
+    if (shared.length > 0) {
+      const sharedSet = new Set(shared);
+      const remA = a.alphaWords.filter(w => !sharedSet.has(w)).join('');
+      const remB = b.alphaWords.filter(w => !sharedSet.has(w)).join('');
+      if (remA && remB && remA === remB) {
+        return { score: 100, type: 'exact' };
+      }
+    }
+  }
+
+  // 4. Hərf xətası / oxşarlıq (Levenshtein)
+  const calcSim = (s1, s2) => {
+    const maxLen = Math.max(s1.length, s2.length);
+    if (maxLen === 0) return 0;
+    const maxDist = Math.floor(maxLen * (1 - threshold / 100));
+    if (Math.abs(s1.length - s2.length) > maxDist) return 0;
+    const dist = fastLevenshtein(s1, s2, maxDist);
+    if (dist > maxDist) return 0;
+    return Math.round(((maxLen - dist) / maxLen) * 100);
+  };
+
+  let best = Math.max(
+    calcSim(a.fuzzyKey, b.fuzzyKey),
+    calcSim(a.sortedKey, b.sortedKey),
+    calcSim(a.compactKey, b.compactKey)
+  );
+
+  if (best >= threshold) {
+    return { score: best, type: 'fuzzy' };
+  }
+  return null;
+}
+
+function findSimilarProductGroups(threshold = DUP_THRESHOLD) {
+  const list = PRODUCTS || [];
+  const cacheKey = `${list.length}_${threshold}_${getActiveProfileId()}`;
+  if (DUP_CACHE_KEY === cacheKey && DUP_CACHED_GROUPS.length > 0) {
+    return DUP_CACHED_GROUPS;
+  }
+
+  const n = list.length;
+  if (n < 2) {
+    DUP_CACHE_KEY = cacheKey;
+    DUP_CACHED_GROUPS = [];
+    return [];
+  }
+
+  const prepared = new Array(n);
+  const barcodeBuckets = new Map();
+  const exactBuckets = new Map();
+  const fuzzyBuckets = new Map();
+
+  const addBucket = (map, key, idx) => {
+    let arr = map.get(key);
+    if (!arr) {
+      arr = [idx];
+      map.set(key, arr);
+    } else {
+      arr.push(idx);
+    }
+  };
+
+  for (let i = 0; i < n; i++) {
+    const p = list[i];
+    const norm = normalizeProductForDup(p.ad || p.mehsul_adi || '');
+    const barkodClean = String(p.barkod || '').trim().replace(/\s+/g, '');
+    norm.barkodClean = barkodClean.length >= 3 ? barkodClean : '';
+    prepared[i] = norm;
+
+    if (norm.barkodClean) addBucket(barcodeBuckets, norm.barkodClean, i);
+    if (norm.compactKey.length >= 3) addBucket(exactBuckets, norm.compactKey, i);
+    if (norm.sortedKey.length >= 3) addBucket(exactBuckets, 's:' + norm.sortedKey, i);
+
+    // Sürətli bloklama açarları (3-hərfli söz başlanğıcları + 3-qramlar)
+    const keysUsed = new Set();
+    for (const w of norm.alphaWords) {
+      if (w.length >= 3) keysUsed.add('w:' + w.slice(0, 3));
+      if (w.length >= 5) keysUsed.add('e:' + w.slice(-3));
+    }
+    const ck = norm.compactKey;
+    if (ck.length >= 4) {
+      const step = Math.max(1, Math.floor((ck.length - 3) / 6));
+      for (let pos = 0; pos <= ck.length - 3; pos += step) {
+        keysUsed.add('g:' + ck.slice(pos, pos + 3));
+      }
+    }
+    keysUsed.forEach(k => addBucket(fuzzyBuckets, k, i));
+  }
+
+  // Union-Find (DSU) ilə oxşar qrupları birləşdiririk
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = x => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const unite = (x, y) => {
+    const rx = find(x);
+    const ry = find(y);
+    if (rx !== ry) parent[ry] = rx;
+  };
+
+  const pairMeta = new Map();
+  const seenPairs = new Set();
+
+  const tryPair = (i, j) => {
+    const a = i < j ? i : j;
+    const b = i < j ? j : i;
+    const pk = a * n + b;
+    if (seenPairs.has(pk)) return;
+    seenPairs.add(pk);
+
+    const res = compareNormalizedProducts(prepared[a], prepared[b], threshold);
+    if (res) {
+      unite(a, b);
+      pairMeta.set(pk, res);
+    }
+  };
+
+  // 1. Dəqiq barkod və ad buketləri
+  const processExactMap = (map) => {
+    map.forEach(arr => {
+      if (arr.length < 2) return;
+      const limit = Math.min(arr.length, 40);
+      for (let i = 0; i < limit; i++) {
+        for (let j = i + 1; j < limit; j++) {
+          tryPair(arr[i], arr[j]);
+        }
+      }
+    });
+  };
+  processExactMap(barcodeBuckets);
+  processExactMap(exactBuckets);
+
+  // 2. Fuzzy buketlər (çox böyük ümumi buketləri atlayıb sürəti qoruyuruq)
+  fuzzyBuckets.forEach(arr => {
+    if (arr.length < 2 || arr.length > 140) return;
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        tryPair(arr[i], arr[j]);
+      }
+    }
+  });
+
+  // Qrupları yığırıq
+  const clustersMap = new Map();
+  pairMeta.forEach((meta, pk) => {
+    const a = Math.floor(pk / n);
+    const b = pk % n;
+    const root = find(a);
+    let cl = clustersMap.get(root);
+    if (!cl) {
+      cl = { indices: new Set(), bestScore: 0, typeRank: 0, type: 'fuzzy' };
+      clustersMap.set(root, cl);
+    }
+    cl.indices.add(a);
+    cl.indices.add(b);
+    const rank = meta.type === 'barcode' ? 3 : (meta.type === 'exact' ? 2 : 1);
+    if (rank > cl.typeRank || (rank === cl.typeRank && meta.score > cl.bestScore)) {
+      cl.typeRank = rank;
+      cl.type = meta.type;
+      cl.bestScore = meta.score;
+    }
+  });
+
+  const groups = [];
+  clustersMap.forEach(cl => {
+    if (cl.indices.size < 2) return;
+    const items = Array.from(cl.indices).map(idx => list[idx]);
+    // Ən çox satılan və stoku olan əsas malı birinci sıraya qoyuruq
+    items.sort((x, y) => {
+      if ((y.sold_count || 0) !== (x.sold_count || 0)) return (y.sold_count || 0) - (x.sold_count || 0);
+      return (y.stok || 0) - (x.stok || 0);
+    });
+    const sig = items.map(it => String(it.id)).sort().join('|');
+    groups.push({
+      sig,
+      type: cl.type,
+      typeRank: cl.typeRank,
+      score: cl.bestScore,
+      items
+    });
+  });
+
+  groups.sort((a, b) => {
+    if (b.typeRank !== a.typeRank) return b.typeRank - a.typeRank;
+    if (b.score !== a.score) return b.score - a.score;
+    return b.items.length - a.items.length;
+  });
+
+  DUP_CACHE_KEY = cacheKey;
+  DUP_CACHED_GROUPS = groups;
+  return groups;
+}
+
+function updateSimilarProductsBadge() {
+  const badge = $('dupBtnCount');
+  if (!badge) return;
+  try {
+    DUP_CACHE_KEY = '';
+    const allGroups = findSimilarProductGroups(DUP_THRESHOLD);
+    const dismissed = getDismissedDupSet();
+    const visibleCount = allGroups.filter(g => !dismissed.has(g.sig)).length;
+    if (visibleCount > 0) {
+      badge.textContent = visibleCount > 99 ? '99+' : String(visibleCount);
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch (e) {
+    console.warn("Oxşar mallar sayğacı xətası:", e);
+  }
+}
+
+function openSimilarProductsModal() {
+  const modal = $('similarProductsModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  DUP_CACHE_KEY = '';
+  renderSimilarProductsModal();
+}
+
+function closeSimilarProductsModal() {
+  const modal = $('similarProductsModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function setDupFilter(type) {
+  DUP_FILTER_TYPE = type;
+  document.querySelectorAll('#dupFilterTabs .dup-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.duptab === type);
+  });
+  renderSimilarProductsModal();
+}
+
+function setDupThreshold(val) {
+  const num = parseInt(val, 10);
+  DUP_THRESHOLD = isNaN(num) ? 78 : num;
+  DUP_CACHE_KEY = '';
+  updateSimilarProductsBadge();
+  renderSimilarProductsModal();
+}
+
+function dismissDupGroup(sig) {
+  const set = getDismissedDupSet();
+  set.add(sig);
+  saveDismissedDupSet(set);
+  updateSimilarProductsBadge();
+  renderSimilarProductsModal();
+  showToast("✓ Qrup Gizlədildi", "Bu qrup fərqli məhsullar kimi işarələndi", "info");
+}
+
+function restoreDismissedDupGroups() {
+  saveDismissedDupSet(new Set());
+  updateSimilarProductsBadge();
+  renderSimilarProductsModal();
+  showToast("🔄 Bərpa Edildi", "Gizlədilmiş bütün oxşar qruplar yenidən göstərilir", "insert");
+}
+
+function copyDupBarcode(barkod) {
+  if (!barkod) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(barkod).then(() => {
+      showToast("📋 Barkod Kopyalandı", barkod, "insert");
+    }).catch(() => {});
+  }
+}
+
+function focusProductInMainTable(query) {
+  closeSimilarProductsModal();
+  const inp = $('searchInput');
+  if (inp) {
+    inp.value = query || '';
+  }
+  filterStok = 'Hamisi';
+  filterVahid = 'Hamisi';
+  filterOnlyFavorites = false;
+  filterOnlyZiyanli = false;
+  filterShowDeactivated = true;
+  filterAndRender();
+  const sec = $('secTable');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderSimilarProductsModal() {
+  const listEl = $('dupGroupList');
+  if (!listEl) return;
+
+  const allGroups = findSimilarProductGroups(DUP_THRESHOLD);
+  const dismissed = getDismissedDupSet();
+  const activeGroups = allGroups.filter(g => !dismissed.has(g.sig));
+  const dismissedActiveCount = allGroups.length - activeGroups.length;
+
+  const totalItems = activeGroups.reduce((sum, g) => sum + g.items.length, 0);
+  const exactCount = activeGroups.filter(g => g.type === 'barcode' || g.type === 'exact').length;
+  const fuzzyCount = activeGroups.filter(g => g.type === 'fuzzy').length;
+
+  if ($('dupKpiGroups')) $('dupKpiGroups').textContent = `${activeGroups.length} qrup`;
+  if ($('dupKpiItems')) $('dupKpiItems').textContent = `${totalItems} məhsul aşkarlandı`;
+  if ($('dupKpiExact')) $('dupKpiExact').textContent = `${exactCount} qrup`;
+  if ($('dupKpiFuzzy')) $('dupKpiFuzzy').textContent = `${fuzzyCount} qrup`;
+
+  const restoreBtn = $('btnRestoreDismissedDups');
+  if (restoreBtn) {
+    restoreBtn.style.display = dismissedActiveCount > 0 ? 'inline-flex' : 'none';
+    if ($('dismissedDupCount')) $('dismissedDupCount').textContent = String(dismissedActiveCount);
+  }
+
+  const qRaw = ($('dupSearchInput')?.value || '').trim().toLowerCase();
+  const qNorm = normalizeAz(qRaw);
+
+  const filtered = activeGroups.filter(g => {
+    if (DUP_FILTER_TYPE !== 'all' && g.type !== DUP_FILTER_TYPE) return false;
+    if (qRaw) {
+      return g.items.some(p => {
+        const name = (p.ad || '').toLowerCase();
+        const barkod = (p.barkod || '').toLowerCase();
+        return name.includes(qRaw) || normalizeAz(name).includes(qNorm) || barkod.includes(qRaw);
+      });
+    }
+    return true;
+  });
+
+  if ($('dupFooterInfo')) {
+    $('dupFooterInfo').innerHTML = `Göstərilir: <b>${filtered.length}</b> / ${activeGroups.length} qrup`;
+  }
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div style="text-align:center;padding:42px 16px;color:var(--muted)">
+        <i class="fa-solid fa-circle-check" style="font-size:36px;color:#34d399;margin-bottom:10px;display:block"></i>
+        <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px">
+          ${activeGroups.length === 0 ? 'Anbarda oxşar və ya səhv yazılmış məhsul tapılmadı!' : 'Seçilmiş filtrə uyğun qrup tapılmadı'}
+        </div>
+        <div style="font-size:12px">
+          ${activeGroups.length === 0 ? 'Daha geniş yoxlama üçün yuxarıdan "Geniş (≥ 70%)" həssaslığını seçə bilərsiniz.' : 'Axtarış sözünü və ya filtr düyməsini dəyişin.'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const toRender = filtered.slice(0, 80);
+  listEl.innerHTML = toRender.map((g, idx) => {
+    const pillCls = g.type === 'barcode' ? 't-barcode' : (g.type === 'exact' ? 't-exact' : 't-fuzzy');
+    const pillIco = g.type === 'barcode' ? 'fa-barcode' : (g.type === 'exact' ? 'fa-clone' : 'fa-spell-check');
+    const pillText = g.type === 'barcode'
+      ? 'Eyni Barkod (100%)'
+      : (g.type === 'exact' ? '100% Eyni Ad' : `${g.score}% Oxşar Ad`);
+    const safeSig = escapeHtml(g.sig).replace(/'/g, '&#39;');
+
+    const itemsHtml = g.items.map((p, pIdx) => {
+      const unit = p.is_kilo ? 'kq' : 'əd';
+      const isPrimary = pIdx === 0 && (p.sold_count > 0 || p.stok > 0);
+      const safeNameAttr = escapeHtml(p.ad || '').replace(/'/g, '&#39;');
+      const safeBarkodAttr = escapeHtml(p.barkod || '').replace(/'/g, '&#39;');
+      return `
+        <div class="dup-item-box ${isPrimary ? 'is-primary' : ''}">
+          <div class="dup-item-top">
+            <div class="dup-item-name">${escapeHtml(p.ad)}</div>
+            ${isPrimary ? '<span class="dup-primary-tag">Əsas</span>' : ''}
+          </div>
+          <div class="dup-item-meta">
+            <span>Stok: <b>${p.stok} ${unit}</b></span>
+            <span>Satılıb: <b>${nf0.format(p.sold_count || 0)} ${unit}</b></span>
+            <span>Maya: <b>${money(p.alis_qiymeti)}</b></span>
+            <span>Satış: <b>${money(p.satis_qiymeti)}</b></span>
+          </div>
+          <div class="dup-item-foot">
+            ${p.barkod
+              ? `<button type="button" class="dup-barcode-btn" onclick="copyDupBarcode('${safeBarkodAttr}')" title="Barkodu kopyala"><i class="fa-solid fa-barcode"></i> ${escapeHtml(p.barkod)}</button>`
+              : `<span style="font-size:11px;color:var(--muted)">Barkod yoxdur</span>`}
+            <button type="button" class="dup-show-btn" onclick="focusProductInMainTable('${safeNameAttr}')" title="Əsas cədvəldə göstər">
+              <i class="fa-solid fa-magnifying-glass"></i> Cədvəldə bax
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="dup-group-card">
+        <div class="dup-group-head">
+          <div class="dup-group-badges">
+            <span style="font-size:11.5px;font-weight:800;color:var(--muted)">#${idx + 1}</span>
+            <span class="dup-score-pill ${pillCls}"><i class="fa-solid ${pillIco}"></i> ${pillText}</span>
+            <span style="font-size:11.5px;color:var(--muted)">${g.items.length} məhsul</span>
+          </div>
+          <button type="button" class="dup-dismiss-btn" onclick="dismissDupGroup('${safeSig}')" title="Bu mallar fərqlidir, bir daha göstərmə">
+            <i class="fa-solid fa-eye-slash"></i> Fərqlidir (Gizlət)
+          </button>
+        </div>
+        <div class="dup-items-grid">${itemsHtml}</div>
+      </div>`;
+  }).join('');
+
+  if (filtered.length > 80) {
+    listEl.innerHTML += `<div style="text-align:center;padding:10px;font-size:12px;color:var(--muted)">İlk 80 qrup göstərilir. Hamısını görmək üçün yuxarıdan "Excel" ixrac edin və ya həssaslığı "Dəqiq (≥ 85%)" seçin.</div>`;
+  }
+}
+
+function exportSimilarProductsExcel() {
+  const allGroups = findSimilarProductGroups(DUP_THRESHOLD);
+  const dismissed = getDismissedDupSet();
+  const activeGroups = allGroups.filter(g => !dismissed.has(g.sig));
+  if (!activeGroups.length) {
+    showToast("ℹ️ Məlumat Yoxdur", "İxrac ediləcək oxşar məhsul qrupu tapılmadı.", "info");
+    return;
+  }
+
+  const rows = [];
+  activeGroups.forEach((g, idx) => {
+    const label = g.type === 'barcode' ? 'Eyni Barkod' : (g.type === 'exact' ? '100% Eyni Ad' : `${g.score}% Oxşar`);
+    g.items.forEach(p => {
+      rows.push({
+        "Qrup №": idx + 1,
+        "Uyğunluq": label,
+        "Məhsul Adı": p.ad,
+        "Barkod": p.barkod || "",
+        "Qalıq Stok": p.stok,
+        "Vahid": p.is_kilo ? "kq" : "ədəd",
+        "Satış Sayı": p.sold_count || 0,
+        "Maya (AZN)": p.alis_qiymeti,
+        "Satış (AZN)": p.satis_qiymeti
+      });
+    });
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Oxsar_Mallar");
+  const d = new Date();
+  const dateStr = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+  XLSX.writeFile(wb, `oxsar_mehsullar_${dateStr}.xlsx`);
+  showToast("📊 Excel Hazırdır", `${activeGroups.length} qrup uğurla ixrac edildi.`, "insert");
 }
 
 function setSimGlobalDelta(delta) {
