@@ -1008,19 +1008,8 @@ td{padding:12px 14px;vertical-align:middle}
   display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;
   font-size:11px;font-weight:800;white-space:nowrap;
 }
-.status-stack{
-  display:inline-flex;flex-direction:column;align-items:center;gap:3px;
-}
 .badge-days{
   font-weight:900;opacity:.92;letter-spacing:.1px;
-}
-.status-date-sub{
-  font-size:10.5px;font-weight:600;color:var(--muted);
-  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
-  font-variant-numeric:tabular-nums;
-}
-.status-date-sub.status-date-never{
-  color:#fda4af;opacity:.9;
 }
 .stok-ok{background:rgba(52,211,153,.14);color:#4ade80;border:1px solid rgba(52,211,153,.35)}
 .stok-low{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.35)}
@@ -1679,8 +1668,6 @@ body.light-theme .stok-ok{background:#dcfce7;color:#15803d;border-color:#86efac}
 body.light-theme .stok-low{background:#fef3c7;color:#b45309;border-color:#fcd34d}
 body.light-theme .stok-zero{background:#ffe4e6;color:#be123c;border-color:#fecdd3}
 body.light-theme .stok-dead{background:#ffe4e6;color:#be123c;border-color:#fda4af}
-body.light-theme .status-date-sub{color:#64748b}
-body.light-theme .status-date-sub.status-date-never{color:#be123c}
 
 /* Səhifələmə və Footer */
 body.light-theme .tbl-pagination{background:#f8fafc;border-top-color:#e2e8f0}
@@ -2156,13 +2143,6 @@ body.light-theme .sim-footer-info b{color:#0f172a}
     font-size: 10px !important;
     padding: 2px 6px !important;
     border-radius: 6px !important;
-  }
-  .c-status-wrap .status-stack {
-    align-items: flex-end;
-    gap: 2px;
-  }
-  .c-status-wrap .status-date-sub {
-    font-size: 9.5px;
   }
 
   /* 3. Cəmi Maya (Bağlı Kapital) */
@@ -3832,7 +3812,7 @@ async function fetchProducts() {
       const rawCreated = r.yaradilma_tarixi || r.created_at || r.YaradilmaTarixi || r.son_yenilenme_tarixi || null;
       const rawUpdated = r.son_yenilenme_tarixi || r.updated_at || r.SonYenilenmeTarixi || null;
       let refDateMs = null;
-      const fallbackRaw = rawCreated || rawUpdated;
+      const fallbackRaw = rawUpdated || rawCreated;
       if (fallbackRaw) {
         const parsedRef = new Date(fallbackRaw).getTime();
         if (!isNaN(parsedRef)) refDateMs = parsedRef;
@@ -5129,48 +5109,34 @@ function renderTable() {
     const hasSaleHistory = !!p.has_sale_history;
     const idleDateStr = p.idle_date_str || '';
 
-    let dayLabel = '';
-    if (hasSaleHistory) {
-      dayLabel = idleDays === 0 ? 'Bu gün' : `${idleDays} gün`;
-    } else if (idleDays !== null && idleDays !== undefined && idleDays > 0) {
-      dayLabel = `${idleDays} gün`;
-    } else {
-      dayLabel = 'Satış yox';
-    }
+    const dayLabel = (idleDays !== null && idleDays !== undefined) ? `${idleDays} gün` : '';
     const daySpanHtml = dayLabel ? ` <span class="badge-days">• ${dayLabel}</span>` : '';
 
-    let dateSubHtml = '';
     let statusDateTitle = '';
     if (hasSaleHistory && idleDateStr) {
-      statusDateTitle = `Son satış: ${idleDateStr} (${idleDays === 0 ? 'Bu gün' : idleDays + ' gün əvvəl'})`;
-      dateSubHtml = `<span class="status-date-sub" title="${statusDateTitle}"><i class="fa-regular fa-calendar"></i> ${idleDateStr}</span>`;
-    } else if (!hasSaleHistory && idleDateStr) {
-      statusDateTitle = `Heç satılmayıb • Qeyd tarixi: ${idleDateStr} (${idleDays} gün)`;
-      dateSubHtml = `<span class="status-date-sub status-date-never" title="${statusDateTitle}"><i class="fa-regular fa-clock"></i> Satış yox • ${idleDateStr}</span>`;
-    } else {
-      statusDateTitle = 'Heç satılmayıb';
-      dateSubHtml = `<span class="status-date-sub status-date-never" title="${statusDateTitle}"><i class="fa-regular fa-clock"></i> Heç satılmayıb</span>`;
+      statusDateTitle = `Son satış: ${idleDateStr} (${idleDays} gün əvvəl)`;
+    } else if (idleDateStr) {
+      statusDateTitle = `Son dəyişiklik: ${idleDateStr} (${idleDays} gün əvvəl)`;
     }
 
-    let badgeHtml = '';
+    let statusHtml = '';
     let rowStatusCls = 'row-ok';
     if (p.alis_qiymeti > p.satis_qiymeti) {
-      badgeHtml = `<span class="badge-stok stok-price-error" title="Alış qiyməti satışdan böyükdür (Ziyanlı mal) — ${statusDateTitle}"><i class="fa-solid fa-triangle-exclamation"></i> Ziyanlı Mal${daySpanHtml}</span>`;
+      statusHtml = `<span class="badge-stok stok-price-error" title="Alış qiyməti satışdan böyükdür (Ziyanlı mal)${statusDateTitle ? ' — ' + statusDateTitle : ''}"><i class="fa-solid fa-triangle-exclamation"></i> Ziyanlı Mal${daySpanHtml}</span>`;
       rowStatusCls = 'row-dead';
     } else if (p.stok > 0 && p.is_dead_1m) {
-      badgeHtml = `<span class="badge-stok stok-dead" title="Ölü mal — ${statusDateTitle}"><i class="fa-solid fa-snowflake"></i> Donmuş${daySpanHtml}</span>`;
+      statusHtml = `<span class="badge-stok stok-dead" title="Ölü mal${statusDateTitle ? ' — ' + statusDateTitle : ''}"><i class="fa-solid fa-snowflake"></i> Donmuş${daySpanHtml}</span>`;
       rowStatusCls = 'row-dead';
     } else if (p.stok <= 0) {
-      badgeHtml = `<span class="badge-stok stok-zero" title="Stok bitib — ${statusDateTitle}"><i class="fa-solid fa-xmark"></i> Bitib${daySpanHtml}</span>`;
+      statusHtml = `<span class="badge-stok stok-zero" title="Stok bitib${statusDateTitle ? ' — ' + statusDateTitle : ''}"><i class="fa-solid fa-xmark"></i> Bitib${daySpanHtml}</span>`;
       rowStatusCls = 'row-zero';
     } else if (p.stok <= 3) {
-      badgeHtml = `<span class="badge-stok stok-low" title="Az qalıb — ${statusDateTitle}"><i class="fa-solid fa-triangle-exclamation"></i> Az qalıb (${p.stok})${daySpanHtml}</span>`;
+      statusHtml = `<span class="badge-stok stok-low" title="Az qalıb${statusDateTitle ? ' — ' + statusDateTitle : ''}"><i class="fa-solid fa-triangle-exclamation"></i> Az qalıb (${p.stok})${daySpanHtml}</span>`;
       rowStatusCls = 'row-low';
     } else {
-      badgeHtml = `<span class="badge-stok stok-ok" title="Normal — ${statusDateTitle}"><i class="fa-solid fa-check"></i> Normal${daySpanHtml}</span>`;
+      statusHtml = `<span class="badge-stok stok-ok" title="Normal${statusDateTitle ? ' — ' + statusDateTitle : ''}"><i class="fa-solid fa-check"></i> Normal${daySpanHtml}</span>`;
       rowStatusCls = 'row-ok';
     }
-    const statusHtml = `<div class="status-stack">${badgeHtml}${dateSubHtml}</div>`;
 
     if (isMobile) {
       // =========================================================
@@ -5289,7 +5255,7 @@ function exportToExcel() {
     "Cəmi Gözlənilən Qazanc (AZN)": p.total_profit,
     "Vəziyyət": (p.alis_qiymeti > p.satis_qiymeti) ? "Ziyanlı Mal" : ((p.stok > 0 && p.is_dead_1m) ? "Donmuş (Ölü Mal)" : (p.stok <= 0 ? "Bitib" : (p.stok <= 3 ? "Az qalıb" : "Normal"))),
     "Yatma Müddəti (Gün)": p.idle_days !== null && p.idle_days !== undefined ? p.idle_days : "",
-    "Son Satış / Qeyd Tarixi": p.has_sale_history ? (p.idle_date_str || "") : (p.idle_date_str ? `Satış yox (${p.idle_date_str})` : "Heç satılmayıb")
+    "Son Dəyişiklik Tarixi": p.idle_date_str || ""
   }));
 
   const worksheet = XLSX.utils.json_to_sheet(exportData);
