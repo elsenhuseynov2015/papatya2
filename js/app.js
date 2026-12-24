@@ -154,6 +154,7 @@ function switchStoreProfile(profileId, triggerReload = true) {
   }
 
   supabaseClient = null;
+  if (typeof SALES_CACHE !== 'undefined') SALES_CACHE.clear();
   sessionStorage.setItem('kassa_session_profile', profileId);
   localStorage.setItem('kassa_active_profile', profileId);
 
@@ -1136,6 +1137,18 @@ async function confirmDeleteCategory() {
    ===================================================================== */
 let realtimeChannel = null;
 let SALES = [];
+const SALES_CACHE = new Map();
+
+function cacheSaleRecord(rec, isKiloHint = null) {
+  if (!rec) return;
+  const entry = isKiloHint !== null ? { ...rec, _isKiloHint: !!isKiloHint } : { ...rec };
+  if (rec.id !== undefined && rec.id !== null) {
+    SALES_CACHE.set(String(rec.id), entry);
+  }
+  if (rec.yerli_satis_id) {
+    SALES_CACHE.set('yerli:' + String(rec.yerli_satis_id), entry);
+  }
+}
 const state = { from: null, to: null, fromTime: '00:00', toTime: '23:59', nov: 'all', q: '', sortKey: 'tarix', sortDir: -1 };
 const TODAY = new Date(); TODAY.setHours(0,0,0,0);
 
@@ -1250,6 +1263,8 @@ async function fetchData(showLoading = true) {
       let nov = isNisye ? 'nisye' : 'negd';
       if (isQaytarma) nov = 'qaytarma';
 
+      cacheSaleRecord(r, isKilo);
+
       return {
         id: r.qebz_id || ('S' + (r.id || Math.floor(Math.random() * 9000 + 1000))),
         rawId: r.id,
@@ -1303,15 +1318,65 @@ function setupRealtime() {
             || /\b(kg|kq|kilo|kiloqram|çəki|ceki)\b/i.test(rName);
 
           const unitStr = rIsKilo ? 'kq' : 'ədəd';
+          cacheSaleRecord(rec, rIsKilo);
           const title = isSale ? `🛒 Yeni Satış: ${parseFloat(rec.mebleg || 0).toFixed(2)} ₼` : `🔄 Qaytarılma: ${parseFloat(rec.mebleg || 0).toFixed(2)} ₼`;
           const msg = `${rec.mehsul_adi || 'Məhsul'} (${rSay} ${unitStr})`;
           const recDate = rec.tarix ? new Date(rec.tarix) : new Date();
           showToast(title, msg, isSale, recDate);
           addNotification(title, msg, isSale, recDate);
+        } else if (payload.eventType === 'UPDATE') {
+          if (payload.new) {
+            cacheSaleRecord(payload.new);
+          }
         } else if (payload.eventType === 'DELETE') {
           playChime(false);
-          showToast("🗑️ Əməliyyat Silindi", "Bir qeyd bazadan silindi", false);
-          addNotification("🗑️ Əməliyyat Silindi", "Bir qeyd bazadan silindi", false);
+          const oldRec = payload.old || {};
+          let cached = null;
+          if (oldRec.id !== undefined && oldRec.id !== null) {
+            cached = SALES_CACHE.get(String(oldRec.id)) || null;
+          }
+          if (!cached && oldRec.yerli_satis_id) {
+            cached = SALES_CACHE.get('yerli:' + String(oldRec.yerli_satis_id)) || null;
+          }
+          if (!cached && Array.isArray(SALES)) {
+            const foundSale = SALES.find(s =>
+              (oldRec.id !== undefined && oldRec.id !== null && String(s.rawId) === String(oldRec.id)) ||
+              (oldRec.yerli_satis_id && s.raw && String(s.raw.yerli_satis_id) === String(oldRec.yerli_satis_id))
+            );
+            if (foundSale) {
+              cached = {
+                ...(foundSale.raw || {}),
+                mehsul_adi: foundSale.mal,
+                say: foundSale.qty,
+                mebleg: foundSale.satis,
+                _isKiloHint: foundSale.isKilo
+              };
+            }
+          }
+
+          const deletedName = String(oldRec.mehsul_adi || cached?.mehsul_adi || '').trim();
+          if (deletedName) {
+            const dSay = parseFloat(oldRec.say ?? cached?.say) || 1;
+            const dMeblegRaw = oldRec.mebleg ?? cached?.mebleg;
+            const dMebleg = parseFloat(dMeblegRaw);
+            const dIsKilo = Boolean(cached?._isKiloHint)
+              || (oldRec.is_kilo === true || oldRec.is_kilo === 1 || oldRec.is_kilo === 'true' || oldRec.vahid === 'kg' || oldRec.vahid === 'kq')
+              || (cached?.is_kilo === true || cached?.is_kilo === 1 || cached?.is_kilo === 'true' || cached?.vahid === 'kg' || cached?.vahid === 'kq')
+              || (Math.abs(dSay - Math.round(dSay)) > 0.0001)
+              || /\b(kg|kq|kilo|kiloqram|çəki|ceki)\b/i.test(deletedName);
+            const unitStr = dIsKilo ? 'kq' : 'ədəd';
+            const dTip = (oldRec.emeliyyat_tipi || cached?.emeliyyat_tipi || '').toUpperCase();
+            const isQaytarma = dTip === 'QAYTARILMA';
+            const delLabel = isQaytarma ? 'Qaytarılma Silindi' : 'Satış Silindi';
+            const title = !isNaN(dMebleg) ? `🗑️ ${delLabel}: ${dMebleg.toFixed(2)} ₼` : `🗑️ ${delLabel}`;
+            const msg = `${deletedName} (${dSay} ${unitStr}) silindi`;
+
+            showToast(title, msg, false);
+            addNotification(title, msg, false);
+          } else {
+            showToast("🗑️ Əməliyyat Silindi", "Bir qeyd bazadan silindi", false);
+            addNotification("🗑️ Əməliyyat Silindi", "Bir qeyd bazadan silindi", false);
+          }
         }
 
         fetchData(false);

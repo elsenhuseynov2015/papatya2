@@ -1349,6 +1349,7 @@ function switchStoreProfile(profileId, triggerReload = true) {
   }
 
   sessionStorage.setItem('kassa_session_profile', profileId);
+  if (typeof CUSTOMERS_CACHE !== 'undefined') CUSTOMERS_CACHE.clear();
   localStorage.setItem('kassa_active_profile', profileId);
 
   if (STORE_PROFILES[profileId]) {
@@ -1385,6 +1386,7 @@ let isSoundMuted = false;
 let supabaseClient = null;
 let realtimeChannel = null;
 let CUSTOMERS = [];
+const CUSTOMERS_CACHE = new Map();
 let filteredCustomers = [];
 let currentFilter = 'all';
 let currentSortKey = 'cari_borc';
@@ -1738,6 +1740,10 @@ async function fetchCustomers() {
       const limit = parseFloat(r.limit_meblegi) || 0;
       const isOverLimit = limit > 0 && borc > limit;
 
+      if (r.id !== undefined && r.id !== null) {
+        CUSTOMERS_CACHE.set(String(r.id), r);
+      }
+
       return {
         id: r.id,
         ad_soyad: r.ad_soyad || 'Adsız müştəri',
@@ -1800,9 +1806,12 @@ function setupRealtime() {
 }
 
 function handleRealtimeEvent(payload) {
-  const { eventType, new: newRow } = payload;
+  const { eventType, new: newRow, old: oldRow } = payload;
 
   if (eventType === 'INSERT') {
+    if (newRow && newRow.id !== undefined && newRow.id !== null) {
+      CUSTOMERS_CACHE.set(String(newRow.id), newRow);
+    }
     const borc = parseFloat(newRow.cari_borc) || 0;
     showToast(
       "👤 Yeni Müştəri Əlavə Edildi!",
@@ -1811,6 +1820,16 @@ function handleRealtimeEvent(payload) {
     );
     debouncedFetchCustomers();
   } else if (eventType === 'UPDATE') {
+    const cached = newRow && newRow.id !== undefined && newRow.id !== null ? CUSTOMERS_CACHE.get(String(newRow.id)) : null;
+    if (newRow && newRow.id !== undefined && newRow.id !== null) {
+      CUSTOMERS_CACHE.set(String(newRow.id), { ...(cached || {}), ...newRow });
+    }
+    if (newRow && (newRow.is_deleted === true || newRow.is_deleted === 1)) {
+      const delName = newRow.ad_soyad || cached?.ad_soyad || 'Müştəri';
+      showToast("🗑️ Müştəri Silindi", `"${delName}" sistemdən silindi`, 'delete');
+      debouncedFetchCustomers();
+      return;
+    }
     const idx = CUSTOMERS.findIndex(c => c.id === newRow.id);
     let newBorc = parseFloat(newRow.cari_borc) || 0;
     if (Math.abs(newBorc) < 0.005) newBorc = 0;
@@ -1838,7 +1857,11 @@ function handleRealtimeEvent(payload) {
     showToast("💳 Müştəri Borcu Dəyişdi", msg, newBorc < (prevBorc || 0) ? 'payment' : 'insert');
     debouncedFetchCustomers();
   } else if (eventType === 'DELETE') {
-    showToast("🗑️ Müştəri Silindi", "Bir müştəri sistemdən silindi", 'delete');
+    const oldId = oldRow && oldRow.id !== undefined && oldRow.id !== null ? String(oldRow.id) : null;
+    const cached = (oldId && CUSTOMERS_CACHE.get(oldId)) || (oldId && CUSTOMERS.find(c => String(c.id) === oldId)) || null;
+    const rawDelName = (oldRow && oldRow.ad_soyad) || (cached && cached.ad_soyad) || '';
+    const delMsg = rawDelName ? `"${rawDelName}" sistemdən silindi` : "Bir müştəri sistemdən silindi";
+    showToast("🗑️ Müştəri Silindi", delMsg, 'delete');
     debouncedFetchCustomers();
   }
 }

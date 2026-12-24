@@ -3279,6 +3279,7 @@ function switchStoreProfile(profileId, triggerReload = true) {
   }
 
   sessionStorage.setItem('kassa_session_profile', profileId);
+  if (typeof PRODUCTS_CACHE !== 'undefined') PRODUCTS_CACHE.clear();
   localStorage.setItem('kassa_active_profile', profileId);
 
   if (STORE_PROFILES[profileId]) {
@@ -3329,6 +3330,7 @@ let isSoundMuted = false;
 let supabaseClient = null;
 let realtimeChannel = null;
 let PRODUCTS = [];
+const PRODUCTS_CACHE = new Map();
 let filteredProducts = [];
 let currentFilter = 'all';
 let currentSortKey = 'total_profit';
@@ -3793,6 +3795,10 @@ async function fetchProducts() {
       const isDead2m = stok > 0 && (!lastSoldTime || lastSoldTime < (Date.now() - 60 * 86400000));
       const isDead3m = stok > 0 && (!lastSoldTime || lastSoldTime < (Date.now() - 90 * 86400000));
 
+      if (r.id !== undefined && r.id !== null) {
+        PRODUCTS_CACHE.set(String(r.id), { ...r, ad: adName, mehsul_adi: adName });
+      }
+
       return {
         id: r.id,
         barkod: r.barkod || '',
@@ -3862,6 +3868,9 @@ function handleRealtimeEvent(payload) {
   const getName = r => (r && (r.ad || r.mehsul_adi || r.name || r.Ad) || 'Məhsul');
 
   if (eventType === 'INSERT') {
+    if (newRow && newRow.id !== undefined && newRow.id !== null) {
+      PRODUCTS_CACHE.set(String(newRow.id), newRow);
+    }
     const alis = parseFloat(newRow.alis_qiymeti) || 0;
     const satis = parseFloat(newRow.satis_qiymeti) || 0;
     const stok = parseFloat(newRow.stok) || 0;
@@ -3874,6 +3883,16 @@ function handleRealtimeEvent(payload) {
     );
     debouncedFetchProducts();
   } else if (eventType === 'UPDATE') {
+    const cached = newRow && newRow.id !== undefined && newRow.id !== null ? PRODUCTS_CACHE.get(String(newRow.id)) : null;
+    if (newRow && newRow.id !== undefined && newRow.id !== null) {
+      PRODUCTS_CACHE.set(String(newRow.id), { ...(cached || {}), ...newRow });
+    }
+    if (newRow && (newRow.is_deleted === true || newRow.is_deleted === 1)) {
+      const delName = getName(newRow) !== 'Məhsul' ? getName(newRow) : getName(cached);
+      showToast("🗑️ Məhsul Silindi", `"${delName}" anbardan silindi`, 'delete');
+      debouncedFetchProducts();
+      return;
+    }
     const prev = PRODUCTS.find(p => p.id === newRow.id);
     const prevStok = prev ? prev.stok : null;
     const newStok = parseFloat(newRow.stok) || 0;
@@ -3889,7 +3908,13 @@ function handleRealtimeEvent(payload) {
     showToast("⚡ Məhsul Yeniləndi", msg, 'update');
     debouncedFetchProducts();
   } else if (eventType === 'DELETE') {
-    showToast("🗑️ Məhsul Silindi", "Bir məhsul sistemdən silindi", 'delete');
+    const oldId = oldRow && oldRow.id !== undefined && oldRow.id !== null ? String(oldRow.id) : null;
+    const cached = (oldId && PRODUCTS_CACHE.get(oldId)) || (oldId && PRODUCTS.find(p => String(p.id) === oldId)) || null;
+    const rawDelName = (oldRow && (oldRow.ad || oldRow.mehsul_adi || oldRow.name || oldRow.Ad))
+      || (cached && (cached.ad || cached.mehsul_adi || cached.name || cached.Ad))
+      || '';
+    const delMsg = rawDelName ? `"${rawDelName}" anbardan silindi` : "Bir məhsul sistemdən silindi";
+    showToast("🗑️ Məhsul Silindi", delMsg, 'delete');
     debouncedFetchProducts();
   }
 }
